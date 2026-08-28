@@ -1,0 +1,77 @@
+:local(.JSONInput) {
+  box-sizing: border-box;
+  width: 100%;
+
+  .CodeMirror {
+    box-sizing: border-box;
+    width: 100%;
+    height: 156px;
+    border: 1px solid var(--silver-darken-80);
+    border-radius: 3px;
+    background: var(--color-ffffff);
+    color: var(--grey-darken-23);
+    font-family: monospace;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .CodeMirror-focused {
+    border-color: var(--blue-darken-55);
+    outline: none;
+    box-shadow:
+      0 0 0 1px var(--blue-darken-55),
+      0 0 0 1px var(--silver-darken-80) inset;
+  }
+
+  .CodeMirror-gutters {
+    border-right: 1px solid var(--silver-darken-87);
+    border-radius: 3px 0 0 3px;
+    background: var(--silver-base-97);
+  }
+
+  .CodeMirror-linenumber {
+    min-width: 18px;
+    padding: 0 6px 0 4px;
+    color: var(--grey-lighten-56);
+  }
+
+  .CodeMirror-lines {
+    padding: 7px 0;
+  }
+
+  .CodeMirror pre.CodeMirror-line,
+  .CodeMirror pre.CodeMirror-line-like {
+    padding: 0 8px;
+  }
+
+  .CodeMirror-cursor {
+    border-left-color: var(--grey-darken-23);
+  }
+
+  .cm-property {
+    color: #0451a5;
+  }
+
+  .cm-string {
+    color: #a31515;
+  }
+
+  .cm-number {
+    color: #098658;
+  }
+
+  .cm-atom {
+    color: #0000ff;
+  }
+
+  &.is-invalid .CodeMirror {
+    border-color: var(--red-base-62);
+  }
+
+  &.is-invalid .CodeMirror-focused {
+    border-color: var(--red-base-62);
+    box-shadow:
+      0 0 0 1px var(--red-lighten-85),
+      0 0 0 1px var(--silver-darken-80) inset;
+  }
+}

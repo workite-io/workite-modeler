@@ -1,0 +1,26 @@
+{
+  "name": "workite-modeler",
+  "version": "0.1.0",
+  "description": "Workite Modeler for BPMN based on bpmn.io",
+  "private": true,
+  "main": "prod.js",
+  "author": {
+    "name": "lzgabel",
+    "email": "lz19960321lz@gmail.com",
+    "url": "https://github.com/workite-io"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.4",
+    "@grpc/proto-loader": "^0.8.1",
+    "glob": "^7.0.3",
+    "min-dash": "^3.4.0",
+    "mri": "^1.1.4",
+    "node-fetch": "^2.1.2"
+  },
+  "homepage": "https://github.com/workite-io/workite-modeler",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/workite-io/workite-modeler"
+  }
+}

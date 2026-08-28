@@ -1,0 +1,55 @@
+:local(.PropertiesContainer) {
+
+  position: relative;
+  outline: none;
+
+  background: var(--color-ffffff);
+
+  &.open {
+    border-left: solid 1px var(--color-cccccc);
+  }
+
+  .resize-handle {
+    margin-left: -12px;
+    cursor: col-resize;
+    z-index: 11;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 12px;
+    user-select: none;
+    touch-action: none;
+    -webkit-app-region: no-drag;
+
+    &:hover {
+      background: var(--blue-base-65-opacity-10);
+    }
+
+    .handlebar {
+      position: absolute;
+      top: 50%;
+      left: 8px;
+      width: 4px;
+      height: 36px;
+      transform: translate(-50%, -50%);
+      border-radius: 2px;
+      background: var(--silver-darken-80);
+    }
+  }
+
+  .properties-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow-y: auto;
+  }
+
+}
+
+:global(body.properties-resizing) {
+  cursor: col-resize;
+  user-select: none;
+}

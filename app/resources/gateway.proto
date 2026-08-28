@@ -1,0 +1,210 @@
+syntax = "proto3";
+
+package gateway_protocol;
+
+option java_multiple_files = true;
+option java_package = "io.workite.gateway.protocol";
+
+message DeployResourceRequest {
+  // the  resource name.
+  string resourceName = 1;
+  // the raw BPMN XML
+  string resourceContent = 2;
+  // the optional explicit resource type; supported values are BPMN, DMN(TBD)
+  string resourceType = 3;
+}
+
+message DeployResourceResponse {
+  // the positive, stable key assigned to the distributed resource
+  int64 distributionKey = 1;
+}
+
+message DeleteResourceRequest {
+  // the distribution key returned by DeployResource
+  int64 key = 1;
+}
+
+message DeleteResourceResponse {
+  // the distribution key of the deleted resource
+  int64 key = 1;
+}
+
+message CreateProcessInstanceRequest {
+  // the positive distributionKey returned by DeployResource; the selected resource must contain
+  // exactly one executable process; leave as 0 when selecting by bpmnProcessId
+  int64 processDefinitionKey = 1;
+  // the BPMN process ID; selects the latest non-deleted deployment visible to the tenant;
+  // leave empty when selecting by processDefinitionKey
+  string bpmnProcessId = 2;
+  // the initial root-scope variables as a JSON object; empty or blank means {}
+  string variables = 3;
+}
+
+message CreateProcessInstanceResponse {
+  // the distribution key of the selected resource, including selection by process ID
+  int64 processDefinitionKey = 1;
+  // the actual executable BPMN process selected from the resource
+  string bpmnProcessId = 2;
+  // the unique identifier of the created process instance
+  int64 processInstanceKey = 3;
+  // the version of the process definition used to create the process instance
+  int32 version = 4;
+  // the tenant identifier of the created process instance
+  string tenantId = 5;
+}
+
+message ActivateJobsRequest {
+  // the required job or execution-listener type to activate
+  string type = 1;
+  // the optional worker name recorded on activated jobs
+  string worker = 2;
+  // the activation lease in milliseconds; zero uses the 30000ms default; negative values are invalid
+  int64 timeout = 3;
+  // the maximum number of jobs across all partitions and selected tenants;
+  // zero uses the default of 100; negative values are invalid
+  int32 maxJobsToActivate = 4;
+  // the names of visible variables to return; empty returns all visible variables
+  repeated string fetchVariable = 5;
+  // the long-poll duration in milliseconds; zero uses the 10000ms default;
+  // a negative value disables long polling and performs one scan
+  int64 requestTimeout = 6;
+  // the authorized tenant IDs to scan; empty selects the current authenticated tenant;
+  // this field filters access and never grants tenant access
+  repeated string tenantIds = 7;
+}
+
+message ActivateJobsResponse {
+  // the jobs whose activation was committed before this batch was emitted
+  repeated ActivatedJob jobs = 1;
+}
+
+message ActivatedJob {
+  // the key, a unique identifier for the job
+  int64 key = 1;
+  // the type of the job (should match what was requested)
+  string type = 2;
+  // the job's process instance key
+  int64 processInstanceKey = 3;
+  // the bpmn process ID of the job process definition
+  string bpmnProcessId = 4;
+  // the version of the job process definition
+  int32 processDefinitionVersion = 5;
+  // the key of the job process definition
+  int64 processDefinitionKey = 6;
+  // the associated task element ID
+  string elementId = 7;
+  // the unique key identifying the associated task
+  int64 elementInstanceKey = 8;
+  // a set of custom headers defined during modelling; returned as a serialized
+  // JSON document
+  string customHeaders = 9;
+  // the name of the worker which activated this job
+  string worker = 10;
+  // the amount of retries left to this job (should always be positive)
+  int32 retries = 11;
+  // when the job can be activated again, sent as a UNIX epoch timestamp
+  int64 deadline = 12;
+  // JSON document, computed at activation time, consisting of all visible variables to
+  // the task scope
+  string variables = 13;
+  // the id of the tenant that owns the job
+  string tenantId = 14;
+}
+
+message CompleteJobRequest {
+  // the key of the activated job to complete
+  int64 jobKey = 1;
+  // the variables to merge into the target process scope as a JSON object;
+  // empty or blank means {}
+  string variables = 2;
+}
+
+message CompleteJobResponse {
+  // the key of the completed job
+  int64 jobKey = 1;
+  // the job type of the completed job
+  string jobType = 2;
+  // the worker that completed the job
+  string worker = 3;
+}
+
+message QueryJobRequest {
+  // the job key; the embedded partition determines request routing
+  int64 jobKey = 1;
+}
+
+service Gateway {
+  /*
+  Deploys one BPMN or DMN resource through the Placement Driver.
+
+  Errors:
+    INVALID_ARGUMENT:
+      - the resource type is unsupported or cannot be inferred from the resource name
+      - the resource content is invalid
+    NOT_FOUND:
+      - the target cluster does not exist
+    UNAVAILABLE:
+      - the Placement Driver or routing topology is unavailable
+  */
+  rpc DeployResource(DeployResourceRequest) returns (DeployResourceResponse);
+
+  /*
+  Deletes a previously deployed resource by distribution key.
+
+  Errors:
+    NOT_FOUND:
+      - the target cluster or resource does not exist
+  */
+  rpc DeleteResource(DeleteResourceRequest) returns (DeleteResourceResponse);
+
+  /*
+  Creates a process instance and acknowledges its committed creation.
+  Execution continues asynchronously on the Broker.
+
+  Errors:
+    INVALID_ARGUMENT:
+      - neither or both of processDefinitionKey and bpmnProcessId are specified
+      - variables is not a JSON object
+    NOT_FOUND:
+      - the selected process is not available to the current tenant
+    UNAVAILABLE:
+      - no routable partition is available
+  */
+  rpc CreateProcessInstance(CreateProcessInstanceRequest) returns (CreateProcessInstanceResponse);
+
+  /*
+  Activates jobs by type across ready partitions, optionally using long polling.
+  Emits one or more committed batches and completes after jobs are found or the wait expires.
+
+  Errors:
+    INVALID_ARGUMENT:
+      - type is empty
+      - timeout or maxJobsToActivate is negative
+      - tenantIds contains a blank identifier
+    PERMISSION_DENIED:
+      - tenantIds contains a tenant not authorized for the request
+    UNAVAILABLE:
+      - routing is unavailable or the Gateway is shutting down
+  */
+  rpc ActivateJobs(ActivateJobsRequest) returns (stream ActivateJobsResponse);
+
+  /*
+  Completes an activated job and merges the supplied variables into the target process scope.
+
+  Errors:
+    NOT_FOUND:
+      - the job does not exist or is not visible to the current tenant
+    FAILED_PRECONDITION:
+      - the job is already completed, expired, or otherwise stale
+  */
+  rpc CompleteJob(CompleteJobRequest) returns (CompleteJobResponse);
+
+  /*
+  Returns the current job details without activating the job, changing retries, or renewing its lease.
+
+  Errors:
+    NOT_FOUND:
+      - the job is completed, does not exist, or is not visible to the current tenant
+  */
+  rpc QueryJob(QueryJobRequest) returns (ActivatedJob);
+}

@@ -1,0 +1,9 @@
+app/node_modules/
+app/public/
+client/node_modules/
+client/build/
+client/vendor/
+coverage/
+dist/
+docs/
+**/node_modules

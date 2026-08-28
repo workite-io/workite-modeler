@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Workite desktop app icon</title>
+  <desc id="desc">The Workite Raft Cluster kite scaled from the canonical mobile icon for desktop surfaces.</desc>
+  <defs>
+    <linearGradient id="tile-gradient" x1="92" y1="58" x2="928" y2="968" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0EA5E9"/>
+      <stop offset="0.55" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#4338CA"/>
+    </linearGradient>
+    <linearGradient id="tail-gradient" x1="512" y1="630" x2="560" y2="856" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.25" stop-color="#FFFFFF"/>
+      <stop offset="0.48" stop-color="#DDD6FE"/>
+      <stop offset="0.72" stop-color="#C4B5FD"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <filter id="kite-shadow" x="-25%" y="-25%" width="150%" height="170%" color-interpolation-filters="sRGB">
+      <feDropShadow in="SourceGraphic" dx="0" dy="24" stdDeviation="20" flood-color="#172554" flood-opacity="0.18"/>
+      <feDropShadow in="SourceGraphic" dx="0" dy="7" stdDeviation="7" flood-color="#1E3A8A" flood-opacity="0.16"/>
+    </filter>
+    <filter id="node-shadow" x="-45%" y="-45%" width="190%" height="200%" color-interpolation-filters="sRGB">
+      <feDropShadow in="SourceGraphic" dx="0" dy="8" stdDeviation="8" flood-color="#172554" flood-opacity="0.18"/>
+      <feDropShadow in="SourceGraphic" dx="0" dy="2" stdDeviation="2" flood-color="#1E3A8A" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#tile-gradient)"/>
+  <g>
+    <path d="M512 630C512 650 512 680 512 700C512 720 558 724 584 748C614 775 593 820 560 856" fill="none" stroke="url(#tail-gradient)" stroke-width="22" stroke-linecap="round"/>
+    <path d="M512 164 814 478 512 680 210 478Z" fill="#EFF6FF" stroke="#fff" stroke-width="22" stroke-linejoin="round" filter="url(#kite-shadow)"/>
+    <g fill="none" stroke="#93C5FD" stroke-width="14">
+      <path d="M512 282 376 462l136 128 136-128Z"/>
+      <path d="M376 462h272M512 282v308"/>
+    </g>
+    <g filter="url(#node-shadow)">
+      <circle cx="512" cy="282" r="46" fill="#0284C7"/>
+      <circle cx="376" cy="462" r="46" fill="#2563EB"/>
+      <circle cx="648" cy="462" r="46" fill="#4F46E5"/>
+      <circle cx="512" cy="590" r="46" fill="#7C3AED"/>
+      <circle cx="512" cy="462" r="62" fill="#F59E0B" stroke="#fff" stroke-width="16"/>
+    </g>
+    <g fill="#fff">
+      <circle cx="512" cy="282" r="12"/>
+      <circle cx="376" cy="462" r="12"/>
+      <circle cx="648" cy="462" r="12"/>
+      <circle cx="512" cy="590" r="12"/>
+      <path d="m486 462 18 18 38-42" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <circle cx="560" cy="856" r="20" fill="#FBBF24" filter="url(#node-shadow)"/>
+  </g>
+</svg>

@@ -1,0 +1,369 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_0gq3mvi" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Workite Modeler" exporterVersion="0.7.0-alpha.2">
+  <bpmn:process id="Process_0v73ywe" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_1">
+      <bpmn:outgoing>SequenceFlow_1peqqc6</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="ServiceTask_0cc0my5" name="Invite friends to dinner">
+      <bpmn:incoming>SequenceFlow_1peqqc6</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_18kofpn</bpmn:outgoing>
+      <bpmn:multiInstanceLoopCharacteristics isSequential="true" />
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="SequenceFlow_1peqqc6" sourceRef="StartEvent_1" targetRef="ServiceTask_0cc0my5" />
+    <bpmn:intermediateCatchEvent id="IntermediateCatchEvent_0gqmkn4">
+      <bpmn:incoming>SequenceFlow_18kofpn</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_1qhmebp</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="SequenceFlow_18kofpn" sourceRef="ServiceTask_0cc0my5" targetRef="IntermediateCatchEvent_0gqmkn4" />
+    <bpmn:subProcess id="SubProcess_188864g" name="Meal preparations">
+      <bpmn:incoming>SequenceFlow_1qhmebp</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_17gm4rp</bpmn:outgoing>
+      <bpmn:startEvent id="StartEvent_1t8sddg">
+        <bpmn:outgoing>SequenceFlow_0pi0tz4</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:exclusiveGateway id="ExclusiveGateway_0dds8ov" name="Are there vegan people?" default="SequenceFlow_1wekw6t">
+        <bpmn:incoming>SequenceFlow_0pi0tz4</bpmn:incoming>
+        <bpmn:outgoing>SequenceFlow_1wekw6t</bpmn:outgoing>
+        <bpmn:outgoing>SequenceFlow_0jum0ll</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:sequenceFlow id="SequenceFlow_0pi0tz4" sourceRef="StartEvent_1t8sddg" targetRef="ExclusiveGateway_0dds8ov" />
+      <bpmn:serviceTask id="ServiceTask_1c2bsot" name="Cook vegan">
+        <bpmn:incoming>SequenceFlow_1wekw6t</bpmn:incoming>
+        <bpmn:outgoing>SequenceFlow_12xi35g</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:sequenceFlow id="SequenceFlow_1wekw6t" name="Yes" sourceRef="ExclusiveGateway_0dds8ov" targetRef="ServiceTask_1c2bsot" />
+      <bpmn:exclusiveGateway id="ExclusiveGateway_03208xc">
+        <bpmn:incoming>SequenceFlow_12xi35g</bpmn:incoming>
+        <bpmn:incoming>SequenceFlow_067j024</bpmn:incoming>
+        <bpmn:outgoing>SequenceFlow_0itvgej</bpmn:outgoing>
+      </bpmn:exclusiveGateway>
+      <bpmn:sequenceFlow id="SequenceFlow_12xi35g" sourceRef="ServiceTask_1c2bsot" targetRef="ExclusiveGateway_03208xc" />
+      <bpmn:endEvent id="EndEvent_09yah8d">
+        <bpmn:incoming>SequenceFlow_0itvgej</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="SequenceFlow_0itvgej" sourceRef="ExclusiveGateway_03208xc" targetRef="EndEvent_09yah8d" />
+      <bpmn:serviceTask id="ServiceTask_0v7jd41" name="Cook non vegan">
+        <bpmn:incoming>SequenceFlow_0jum0ll</bpmn:incoming>
+        <bpmn:outgoing>SequenceFlow_067j024</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:sequenceFlow id="SequenceFlow_0jum0ll" name="No" sourceRef="ExclusiveGateway_0dds8ov" targetRef="ServiceTask_0v7jd41" />
+      <bpmn:sequenceFlow id="SequenceFlow_067j024" sourceRef="ServiceTask_0v7jd41" targetRef="ExclusiveGateway_03208xc" />
+      <bpmn:boundaryEvent id="BoundaryEvent_1llvyku" attachedToRef="ServiceTask_1c2bsot">
+        <bpmn:errorEventDefinition />
+      </bpmn:boundaryEvent>
+      <bpmn:boundaryEvent id="BoundaryEvent_0bbtpaw" attachedToRef="ServiceTask_0v7jd41">
+        <bpmn:errorEventDefinition />
+      </bpmn:boundaryEvent>
+      <bpmn:subProcess id="SubProcess_1wmbtin" name="Handle error" triggeredByEvent="true">
+        <bpmn:startEvent id="StartEvent_049tumd" name="Kitchen in burning">
+          <bpmn:outgoing>SequenceFlow_0o4vtkb</bpmn:outgoing>
+          <bpmn:errorEventDefinition />
+        </bpmn:startEvent>
+        <bpmn:sequenceFlow id="SequenceFlow_0o4vtkb" sourceRef="StartEvent_049tumd" targetRef="ExclusiveGateway_1ahj5d7" />
+        <bpmn:parallelGateway id="ExclusiveGateway_1ahj5d7">
+          <bpmn:incoming>SequenceFlow_0o4vtkb</bpmn:incoming>
+          <bpmn:outgoing>SequenceFlow_1homx30</bpmn:outgoing>
+          <bpmn:outgoing>SequenceFlow_045e5hg</bpmn:outgoing>
+        </bpmn:parallelGateway>
+        <bpmn:serviceTask id="ServiceTask_1cteo2g" name="Cancel Dinner">
+          <bpmn:incoming>SequenceFlow_1homx30</bpmn:incoming>
+          <bpmn:outgoing>SequenceFlow_1fjyy0x</bpmn:outgoing>
+        </bpmn:serviceTask>
+        <bpmn:sequenceFlow id="SequenceFlow_1homx30" sourceRef="ExclusiveGateway_1ahj5d7" targetRef="ServiceTask_1cteo2g" />
+        <bpmn:sequenceFlow id="SequenceFlow_1fjyy0x" sourceRef="ServiceTask_1cteo2g" targetRef="ExclusiveGateway_1d58wmk" />
+        <bpmn:parallelGateway id="ExclusiveGateway_1d58wmk">
+          <bpmn:incoming>SequenceFlow_1fjyy0x</bpmn:incoming>
+          <bpmn:incoming>SequenceFlow_16zxcpq</bpmn:incoming>
+          <bpmn:outgoing>SequenceFlow_0z4qs9a</bpmn:outgoing>
+        </bpmn:parallelGateway>
+        <bpmn:endEvent id="EndEvent_0x4aicu">
+          <bpmn:incoming>SequenceFlow_0z4qs9a</bpmn:incoming>
+        </bpmn:endEvent>
+        <bpmn:sequenceFlow id="SequenceFlow_0z4qs9a" sourceRef="ExclusiveGateway_1d58wmk" targetRef="EndEvent_0x4aicu" />
+        <bpmn:serviceTask id="ServiceTask_19tt9ny" name="Call firestation">
+          <bpmn:incoming>SequenceFlow_045e5hg</bpmn:incoming>
+          <bpmn:outgoing>SequenceFlow_16zxcpq</bpmn:outgoing>
+        </bpmn:serviceTask>
+        <bpmn:sequenceFlow id="SequenceFlow_045e5hg" sourceRef="ExclusiveGateway_1ahj5d7" targetRef="ServiceTask_19tt9ny" />
+        <bpmn:sequenceFlow id="SequenceFlow_16zxcpq" sourceRef="ServiceTask_19tt9ny" targetRef="ExclusiveGateway_1d58wmk" />
+      </bpmn:subProcess>
+      <bpmn:subProcess id="SubProcess_0sctjgr" name="Handle new guests" triggeredByEvent="true">
+        <bpmn:startEvent id="StartEvent_0i180dx" name="A new guest has announced himself" isInterrupting="false">
+          <bpmn:outgoing>SequenceFlow_0r2yvst</bpmn:outgoing>
+          <bpmn:messageEventDefinition />
+        </bpmn:startEvent>
+        <bpmn:serviceTask id="ServiceTask_0hxs48l" name="Cook more">
+          <bpmn:incoming>SequenceFlow_0r2yvst</bpmn:incoming>
+          <bpmn:outgoing>SequenceFlow_0dc9435</bpmn:outgoing>
+        </bpmn:serviceTask>
+        <bpmn:sequenceFlow id="SequenceFlow_0r2yvst" sourceRef="StartEvent_0i180dx" targetRef="ServiceTask_0hxs48l" />
+        <bpmn:endEvent id="EndEvent_1wqyje4">
+          <bpmn:incoming>SequenceFlow_0dc9435</bpmn:incoming>
+        </bpmn:endEvent>
+        <bpmn:sequenceFlow id="SequenceFlow_0dc9435" sourceRef="ServiceTask_0hxs48l" targetRef="EndEvent_1wqyje4" />
+      </bpmn:subProcess>
+    </bpmn:subProcess>
+    <bpmn:serviceTask id="ServiceTask_0uon2nl" name="Eat meal">
+      <bpmn:incoming>SequenceFlow_17gm4rp</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_1rxj8j3</bpmn:outgoing>
+      <bpmn:multiInstanceLoopCharacteristics />
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="SequenceFlow_17gm4rp" sourceRef="SubProcess_188864g" targetRef="ServiceTask_0uon2nl" />
+    <bpmn:sequenceFlow id="SequenceFlow_1rxj8j3" sourceRef="ServiceTask_0uon2nl" targetRef="ExclusiveGateway_0w3ax96" />
+    <bpmn:eventBasedGateway id="ExclusiveGateway_0w3ax96">
+      <bpmn:incoming>SequenceFlow_1rxj8j3</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_0x3iu33</bpmn:outgoing>
+      <bpmn:outgoing>SequenceFlow_0carbiz</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:intermediateCatchEvent id="IntermediateCatchEvent_01x3jrg" name="45 minutes">
+      <bpmn:incoming>SequenceFlow_0x3iu33</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_1xfyiav</bpmn:outgoing>
+      <bpmn:timerEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="SequenceFlow_0x3iu33" sourceRef="ExclusiveGateway_0w3ax96" targetRef="IntermediateCatchEvent_01x3jrg" />
+    <bpmn:sequenceFlow id="SequenceFlow_0carbiz" sourceRef="ExclusiveGateway_0w3ax96" targetRef="IntermediateCatchEvent_10xi3xf" />
+    <bpmn:intermediateCatchEvent id="IntermediateCatchEvent_10xi3xf" name="Guests are bored">
+      <bpmn:incoming>SequenceFlow_0carbiz</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_0ksip3e</bpmn:outgoing>
+      <bpmn:messageEventDefinition />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:serviceTask id="ServiceTask_1glk4ik" name="Entertain them">
+      <bpmn:incoming>SequenceFlow_0ksip3e</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_1kcu2on</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="SequenceFlow_0ksip3e" sourceRef="IntermediateCatchEvent_10xi3xf" targetRef="ServiceTask_1glk4ik" />
+    <bpmn:exclusiveGateway id="ExclusiveGateway_07ilwjm">
+      <bpmn:incoming>SequenceFlow_1kcu2on</bpmn:incoming>
+      <bpmn:incoming>SequenceFlow_1xfyiav</bpmn:incoming>
+      <bpmn:outgoing>SequenceFlow_1w861mp</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="SequenceFlow_1kcu2on" sourceRef="ServiceTask_1glk4ik" targetRef="ExclusiveGateway_07ilwjm" />
+    <bpmn:sequenceFlow id="SequenceFlow_1xfyiav" sourceRef="IntermediateCatchEvent_01x3jrg" targetRef="ExclusiveGateway_07ilwjm" />
+    <bpmn:endEvent id="EndEvent_1e4b9yx">
+      <bpmn:incoming>SequenceFlow_1w861mp</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="SequenceFlow_1w861mp" sourceRef="ExclusiveGateway_07ilwjm" targetRef="EndEvent_1e4b9yx" />
+    <bpmn:sequenceFlow id="SequenceFlow_1qhmebp" sourceRef="IntermediateCatchEvent_0gqmkn4" targetRef="SubProcess_188864g" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_0v73ywe">
+      <bpmndi:BPMNShape id="_BPMNShape_StartEvent_2" bpmnElement="StartEvent_1">
+        <dc:Bounds x="179" y="462" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_0cc0my5_di" bpmnElement="ServiceTask_0cc0my5">
+        <dc:Bounds x="270" y="440" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_1peqqc6_di" bpmnElement="SequenceFlow_1peqqc6">
+        <di:waypoint x="215" y="480" />
+        <di:waypoint x="270" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="IntermediateCatchEvent_0gqmkn4_di" bpmnElement="IntermediateCatchEvent_0gqmkn4">
+        <dc:Bounds x="432" y="462" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_18kofpn_di" bpmnElement="SequenceFlow_18kofpn">
+        <di:waypoint x="370" y="480" />
+        <di:waypoint x="432" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="SubProcess_188864g_di" bpmnElement="SubProcess_188864g" isExpanded="true">
+        <dc:Bounds x="510" y="77" width="820" height="843" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_1t8sddg_di" bpmnElement="StartEvent_1t8sddg">
+        <dc:Bounds x="542" y="152" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ExclusiveGateway_0dds8ov_di" bpmnElement="ExclusiveGateway_0dds8ov" isMarkerVisible="true">
+        <dc:Bounds x="635" y="145" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="620" y="108" width="79" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_0pi0tz4_di" bpmnElement="SequenceFlow_0pi0tz4">
+        <di:waypoint x="578" y="170" />
+        <di:waypoint x="635" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="ServiceTask_1c2bsot_di" bpmnElement="ServiceTask_1c2bsot">
+        <dc:Bounds x="750" y="130" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_1wekw6t_di" bpmnElement="SequenceFlow_1wekw6t">
+        <di:waypoint x="685" y="170" />
+        <di:waypoint x="750" y="170" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="709" y="152" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="ExclusiveGateway_03208xc_di" bpmnElement="ExclusiveGateway_03208xc" isMarkerVisible="true">
+        <dc:Bounds x="915" y="145" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_12xi35g_di" bpmnElement="SequenceFlow_12xi35g">
+        <di:waypoint x="850" y="170" />
+        <di:waypoint x="915" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="EndEvent_09yah8d_di" bpmnElement="EndEvent_09yah8d">
+        <dc:Bounds x="1032" y="152" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_0itvgej_di" bpmnElement="SequenceFlow_0itvgej">
+        <di:waypoint x="965" y="170" />
+        <di:waypoint x="1032" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="ServiceTask_0v7jd41_di" bpmnElement="ServiceTask_0v7jd41">
+        <dc:Bounds x="750" y="240" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_0jum0ll_di" bpmnElement="SequenceFlow_0jum0ll">
+        <di:waypoint x="660" y="195" />
+        <di:waypoint x="660" y="280" />
+        <di:waypoint x="750" y="280" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="668" y="235" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_067j024_di" bpmnElement="SequenceFlow_067j024">
+        <di:waypoint x="850" y="280" />
+        <di:waypoint x="940" y="280" />
+        <di:waypoint x="940" y="195" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="BoundaryEvent_08d5ae6_di" bpmnElement="BoundaryEvent_1llvyku">
+        <dc:Bounds x="832" y="192" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BoundaryEvent_1v8lo7p_di" bpmnElement="BoundaryEvent_0bbtpaw">
+        <dc:Bounds x="832" y="302" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProcess_10r6tna_di" bpmnElement="SubProcess_1wmbtin" isExpanded="true">
+        <dc:Bounds x="570" y="360" width="660" height="280" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_1hdve2g_di" bpmnElement="StartEvent_049tumd">
+        <dc:Bounds x="622" y="432" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="596" y="475" width="89" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_0o4vtkb_di" bpmnElement="SequenceFlow_0o4vtkb">
+        <di:waypoint x="658" y="450" />
+        <di:waypoint x="715" y="450" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="ParallelGateway_1aheb7a_di" bpmnElement="ExclusiveGateway_1ahj5d7">
+        <dc:Bounds x="715" y="425" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_1cteo2g_di" bpmnElement="ServiceTask_1cteo2g">
+        <dc:Bounds x="830" y="410" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_1homx30_di" bpmnElement="SequenceFlow_1homx30">
+        <di:waypoint x="765" y="450" />
+        <di:waypoint x="830" y="450" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_1fjyy0x_di" bpmnElement="SequenceFlow_1fjyy0x">
+        <di:waypoint x="930" y="450" />
+        <di:waypoint x="995" y="450" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="ParallelGateway_0fcvvvt_di" bpmnElement="ExclusiveGateway_1d58wmk">
+        <dc:Bounds x="995" y="425" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_0x4aicu_di" bpmnElement="EndEvent_0x4aicu">
+        <dc:Bounds x="1112" y="432" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_0z4qs9a_di" bpmnElement="SequenceFlow_0z4qs9a">
+        <di:waypoint x="1045" y="450" />
+        <di:waypoint x="1112" y="450" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="ServiceTask_19tt9ny_di" bpmnElement="ServiceTask_19tt9ny">
+        <dc:Bounds x="830" y="520" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_045e5hg_di" bpmnElement="SequenceFlow_045e5hg">
+        <di:waypoint x="740" y="475" />
+        <di:waypoint x="740" y="560" />
+        <di:waypoint x="830" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_16zxcpq_di" bpmnElement="SequenceFlow_16zxcpq">
+        <di:waypoint x="930" y="560" />
+        <di:waypoint x="1020" y="560" />
+        <di:waypoint x="1020" y="475" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="SubProcess_0crvllu_di" bpmnElement="SubProcess_0sctjgr" isExpanded="true">
+        <dc:Bounds x="570" y="660" width="350" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_14ogxu5_di" bpmnElement="StartEvent_0i180dx">
+        <dc:Bounds x="602" y="742" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="579" y="785" width="82" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_0hxs48l_di" bpmnElement="ServiceTask_0hxs48l">
+        <dc:Bounds x="690" y="720" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_0r2yvst_di" bpmnElement="SequenceFlow_0r2yvst">
+        <di:waypoint x="638" y="760" />
+        <di:waypoint x="690" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="EndEvent_1wqyje4_di" bpmnElement="EndEvent_1wqyje4">
+        <dc:Bounds x="842" y="742" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_0dc9435_di" bpmnElement="SequenceFlow_0dc9435">
+        <di:waypoint x="790" y="760" />
+        <di:waypoint x="842" y="760" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="ServiceTask_0uon2nl_di" bpmnElement="ServiceTask_0uon2nl">
+        <dc:Bounds x="1380" y="459" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_17gm4rp_di" bpmnElement="SequenceFlow_17gm4rp">
+        <di:waypoint x="1330" y="499" />
+        <di:waypoint x="1380" y="499" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_1rxj8j3_di" bpmnElement="SequenceFlow_1rxj8j3">
+        <di:waypoint x="1480" y="499" />
+        <di:waypoint x="1535" y="499" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="EventBasedGateway_07cto2d_di" bpmnElement="ExclusiveGateway_0w3ax96">
+        <dc:Bounds x="1535" y="474" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="IntermediateCatchEvent_01x3jrg_di" bpmnElement="IntermediateCatchEvent_01x3jrg">
+        <dc:Bounds x="1642" y="481" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1633" y="524" width="54" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_0x3iu33_di" bpmnElement="SequenceFlow_0x3iu33">
+        <di:waypoint x="1585" y="499" />
+        <di:waypoint x="1642" y="499" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_0carbiz_di" bpmnElement="SequenceFlow_0carbiz">
+        <di:waypoint x="1560" y="524" />
+        <di:waypoint x="1560" y="617" />
+        <di:waypoint x="1642" y="617" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="IntermediateCatchEvent_1pafyb2_di" bpmnElement="IntermediateCatchEvent_10xi3xf">
+        <dc:Bounds x="1642" y="599" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1618" y="642" width="85" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="ServiceTask_1glk4ik_di" bpmnElement="ServiceTask_1glk4ik">
+        <dc:Bounds x="1740" y="577" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_0ksip3e_di" bpmnElement="SequenceFlow_0ksip3e">
+        <di:waypoint x="1678" y="617" />
+        <di:waypoint x="1740" y="617" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="ExclusiveGateway_07ilwjm_di" bpmnElement="ExclusiveGateway_07ilwjm" isMarkerVisible="true">
+        <dc:Bounds x="1765" y="474" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_1kcu2on_di" bpmnElement="SequenceFlow_1kcu2on">
+        <di:waypoint x="1790" y="577" />
+        <di:waypoint x="1790" y="524" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_1xfyiav_di" bpmnElement="SequenceFlow_1xfyiav">
+        <di:waypoint x="1678" y="499" />
+        <di:waypoint x="1765" y="499" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="EndEvent_1e4b9yx_di" bpmnElement="EndEvent_1e4b9yx">
+        <dc:Bounds x="1902" y="481" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SequenceFlow_1w861mp_di" bpmnElement="SequenceFlow_1w861mp">
+        <di:waypoint x="1815" y="499" />
+        <di:waypoint x="1902" y="499" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SequenceFlow_1qhmebp_di" bpmnElement="SequenceFlow_1qhmebp">
+        <di:waypoint x="468" y="480" />
+        <di:waypoint x="510" y="480" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,82 @@
+:local(.StatusBar) {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  min-height: 30px;
+  z-index: 100;
+
+  color: var(--color-444444);
+  background: var(--color-f6f6f6);
+  border-top: 1px solid var(--color-cccccc);
+  font-size: 12px;
+  line-height: 29px;
+
+  .status-bar__file,
+  .status-bar__app {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .status-bar__file {
+    flex: 1;
+  }
+
+  .status-bar__app {
+    margin-left: auto;
+  }
+
+  .deployment-button-anchor {
+    display: flex;
+  }
+
+  .status-bar__product {
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    color: var(--color-444444);
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 29px;
+    margin: 0;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 0;
+    color: var(--color-444444);
+    background: transparent;
+
+    &:not(.disabled):hover,
+    &.active,
+    &.btn--active {
+      border: 0;
+      background: var(--silver-darken-87);
+    }
+
+    &:focus {
+      border: 0;
+      box-shadow: none;
+    }
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 1px var(--color-999999);
+    }
+
+    &.disabled {
+      color: var(--color-999999);
+    }
+  }
+
+  .app-icon-deploy {
+    font-size: 16px;
+  }
+
+  .icon {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+  }
+}

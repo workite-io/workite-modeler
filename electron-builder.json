@@ -1,0 +1,56 @@
+{
+  "appId": "io.workite.WorkiteModeler",
+  "productName": "Workite Modeler",
+  "artifactName": "workite-modeler-${version}-${os}-${arch}.${ext}",
+  "files": [
+    "public/**/*",
+    {
+      "filter": [
+        "**",
+        "!**/__tests__",
+        "!test",
+        "!dev.js"
+      ]
+    }
+  ],
+  "afterPack": "./tasks/after-pack.js",
+  "afterSign": "./tasks/after-sign.js",
+  "afterAllArtifactBuild": "./tasks/after-all-artifact-build.js",
+  "win": {
+    "icon": "build/icon.png",
+    "target": [
+      {
+        "target": "zip",
+        "arch": [ "x64", "ia32" ]
+      }
+    ]
+  },
+  "linux": {
+    "category": "Development",
+    "icon": "build/icon.png",
+    "target": [
+      {
+        "target": "tar.gz",
+        "arch": [ "x64" ]
+      }
+    ]
+  },
+  "mac": {
+    "hardenedRuntime": true,
+    "icon": "build/icon.icns",
+    "entitlements": "./build/entitlements.mac.inherit.plist",
+    "target": "dmg"
+  },
+  "dmg": {
+    "artifactName": "workite-modeler-${version}-${os}.${ext}"
+  },
+  "fileAssociations": [
+    {
+      "ext": "bpmn",
+      "name": "WorkiteModeler.BPMN",
+      "description": "BPMN file",
+      "role": "Editor",
+      "mimeType": "application/bpmn"
+    }
+  ]
+}
