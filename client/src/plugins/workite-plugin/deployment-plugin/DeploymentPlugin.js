@@ -29,6 +29,10 @@ import DeploymentPluginValidator from './DeploymentPluginValidator';
 
 import KeyboardInteractionTrap from './ui/KeyboardInteractionTrap';
 
+import {
+  DEFAULT_CONTACT_POINT
+} from './DeploymentPluginConstants';
+
 import * as notificationCss from './DeploymentNotifications.less';
 
 const DEPLOYMENT_CONFIG_KEY = 'deployment-tool';
@@ -64,7 +68,24 @@ export default class DeploymentPlugin extends PureComponent {
   }
 
   async deploy(options = {}) {
-    return this.deployTab(this.state.activeTab, options);
+    try {
+      return await this.deployTab(this.state.activeTab, options);
+    } catch (error) {
+      const result = {
+        deploymentResult: {
+          success: false,
+          response: error
+        }
+      };
+
+      if (options.done) {
+        options.done(result);
+      }
+
+      this.onDeploymentError(error);
+
+      return result;
+    }
   }
 
   async deployTab(tab, options) {
@@ -303,7 +324,7 @@ export default class DeploymentPlugin extends PureComponent {
 
     let endpoint = {
       id: generateId(),
-      contactPoint: '0.0.0.0:26500',
+      contactPoint: DEFAULT_CONTACT_POINT,
       clusterId: '',
       tenantId: ''
     };

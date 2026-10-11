@@ -142,6 +142,24 @@ describe('<DeploymentPluginValidator>', () => {
         expect(spy).to.have.been.calledTwice;
       });
 
+
+      it('should resolve with unknown failure if connection check rejects', async () => {
+
+        // given
+        const connectionChecker = createConnectionChecker(
+          () => Promise.reject(new Error('IPC failed'))
+        );
+
+        // when
+        const { connectionResult } = await connectionChecker.check(createEndpoint());
+
+        // then
+        expect(connectionResult).to.eql({
+          success: false,
+          reason: 'UNKNOWN'
+        });
+      });
+
     });
 
 

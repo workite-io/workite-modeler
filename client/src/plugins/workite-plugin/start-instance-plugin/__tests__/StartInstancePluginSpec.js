@@ -124,15 +124,22 @@ describe('<StartInstancePlugin>', () => {
   });
 
 
-  it('should not display success notification if starting fails', async () => {
+  it('should display notification and log details if starting fails', async () => {
 
     // given
     const displayNotification = sinon.spy();
+    const log = sinon.spy();
     const workiteAPI = new MockWorkiteAPI({
-      runResult: { success: false, response: {} }
+      runResult: {
+        success: false,
+        response: {
+          details: 'Process definition not found'
+        }
+      }
     });
     const { instance } = createStartInstancePlugin({
       displayNotification,
+      log,
       workiteAPI
     });
 
@@ -141,7 +148,76 @@ describe('<StartInstancePlugin>', () => {
     await instance.handleStart({});
 
     // then
-    expect(displayNotification).not.to.have.been.called;
+    expect(displayNotification).to.have.been.calledWith({
+      type: 'error',
+      title: 'Starting process instance failed',
+      content: 'See the log for further details.',
+      duration: 10000
+    });
+    expect(log).to.have.been.calledWith({
+      category: 'run-error',
+      message: 'Process definition not found'
+    });
+    expect(instance.state.starting).to.be.false;
+  });
+
+
+  it('should handle errors thrown while starting', async () => {
+
+    // given
+    const displayNotification = sinon.spy();
+    const log = sinon.spy();
+    const workiteAPI = new MockWorkiteAPI({
+      runError: new Error('IPC failed')
+    });
+    const { instance } = createStartInstancePlugin({
+      displayNotification,
+      log,
+      workiteAPI
+    });
+
+    // when
+    await instance.startInstance();
+    const result = await instance.handleStart({});
+
+    // then
+    expect(result.success).to.be.false;
+    expect(log).to.have.been.calledWith({
+      category: 'run-error',
+      message: 'IPC failed'
+    });
+    expect(instance.state.starting).to.be.false;
+  });
+
+
+  it('should not open variables modal without a process definition key', async () => {
+
+    // given
+    const displayNotification = sinon.spy();
+    const log = sinon.spy();
+    const { instance } = createStartInstancePlugin({
+      deploymentResult: {
+        success: true,
+        response: {}
+      },
+      displayNotification,
+      log
+    });
+
+    // when
+    await instance.startInstance();
+
+    // then
+    expect(instance.state.modalOpen).to.be.false;
+    expect(instance.state.starting).to.be.false;
+    expect(displayNotification).to.have.been.calledWith(sinon.match({
+      type: 'error',
+      title: 'Starting process instance failed'
+    }));
+    expect(log).to.have.been.calledWith({
+      category: 'run-error',
+      message: 'Deployment did not return a process definition key.'
+    });
   });
 
 
@@ -228,10 +304,14 @@ function noop() {
   return null;
 }
 
-function MockWorkiteAPI({ runSpy, runResult } = {}) {
+function MockWorkiteAPI({ runSpy, runResult, runError } = {}) {
   this.run = (...args) => {
     if (runSpy) {
       runSpy(...args);
+    }
+
+    if (runError) {
+      return Promise.reject(runError);
     }
 
     const result = runResult ||

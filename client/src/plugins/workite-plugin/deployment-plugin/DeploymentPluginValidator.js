@@ -12,7 +12,8 @@ import {
   MUST_PROVIDE_A_VALUE,
   CONTACT_POINT_MUST_NOT_BE_EMPTY,
   CLUSTER_ID_MUST_NOT_BE_EMPTY,
-  TENANT_ID_MUST_NOT_BE_EMPTY
+  TENANT_ID_MUST_NOT_BE_EMPTY,
+  ERROR_REASONS
 } from './DeploymentPluginConstants';
 
 import pDefer from 'p-defer';
@@ -224,8 +225,13 @@ class ConnectionChecker {
         connectionResult
       });
 
-    }).catch(error => {
-      console.error('connection check failed', error);
+    }).catch(() => {
+      this.checkCompleted(endpoint, {
+        connectionResult: {
+          success: false,
+          reason: ERROR_REASONS.UNKNOWN
+        }
+      });
     });
   }
 

@@ -17,7 +17,8 @@ export const CONTACT_POINT = 'Cluster endpoint';
 export const CLUSTER_ID = 'Cluster ID';
 export const TENANT_ID = 'Tenant ID';
 export const DEPLOYMENT_NAME_HINT = 'Default value is the file name.';
-export const CONTACT_POINT_HINT = 'Default value is 0.0.0.0:26500';
+export const DEFAULT_CONTACT_POINT = '127.0.0.1:26500';
+export const CONTACT_POINT_HINT = `Default value is ${ DEFAULT_CONTACT_POINT }`;
 
 export const MUST_PROVIDE_A_VALUE = 'Must provide a value.';
 export const CONTACT_POINT_MUST_NOT_BE_EMPTY = 'Contact point must not be empty.';

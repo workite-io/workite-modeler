@@ -324,6 +324,19 @@ describe('<DeploymentPlugin>', () => {
   });
 
 
+  it('should use loopback address for the default endpoint', async () => {
+
+    // given
+    const { instance } = createDeploymentPlugin();
+
+    // when
+    const config = await instance.getDefaultConfig({}, createTab());
+
+    // then
+    expect(config.endpoint.contactPoint).to.eql('127.0.0.1:26500');
+  });
+
+
   it('should display notification on deployment success', async () => {
 
     // given
@@ -399,6 +412,39 @@ describe('<DeploymentPlugin>', () => {
     expect(logSpy).to.have.been.calledWith({
       category: 'deploy-error',
       message: details
+    });
+  });
+
+
+  it('should report thrown deployment errors and notify the caller', async () => {
+
+    // given
+    const error = new Error('IPC failed');
+    const displayNotificationSpy = sinon.spy();
+    const doneSpy = sinon.spy();
+    const logSpy = sinon.spy();
+    const workiteAPI = {
+      deploy: sinon.stub().rejects(error)
+    };
+    const { instance } = createDeploymentPlugin({
+      displayNotification: displayNotificationSpy,
+      log: logSpy,
+      workiteAPI
+    });
+
+    // when
+    const result = await instance.deploy({ done: doneSpy });
+
+    // then
+    expect(result.deploymentResult.success).to.be.false;
+    expect(doneSpy).to.have.been.calledWith(result);
+    expect(displayNotificationSpy).to.have.been.calledWith(sinon.match({
+      type: 'error',
+      title: 'Deployment failed'
+    }));
+    expect(logSpy).to.have.been.calledWith({
+      category: 'deploy-error',
+      message: 'IPC failed'
     });
   });
 

@@ -75,8 +75,15 @@ export default class StartInstancePlugin extends PureComponent {
       return;
     }
 
-    const { response } = deploymentResult;
+    const { response = {} } = deploymentResult;
     const processDefinitionKey = response.distributionKey || response.distribution_key;
+
+    if (!processDefinitionKey || processDefinitionKey === '0') {
+      this.setState({ starting: false });
+      this.onStartError('Deployment did not return a process definition key.');
+
+      return;
+    }
 
     this.setState({
       modalOpen: true,
@@ -90,9 +97,22 @@ export default class StartInstancePlugin extends PureComponent {
   startProcessInstance = async (process, endpoint) => {
     const workiteAPI = this.props._getGlobal('workiteAPI');
 
-    const result = await workiteAPI.run({ ...process, endpoint });
+    let result;
 
-    if (!result.success) {
+    try {
+      result = await workiteAPI.run({ ...process, endpoint });
+    } catch (error) {
+      this.onStartError(error);
+
+      return {
+        success: false,
+        response: error
+      };
+    }
+
+    if (!result || !result.success) {
+      this.onStartError(result && result.response);
+
       return result;
     }
 
@@ -112,6 +132,25 @@ export default class StartInstancePlugin extends PureComponent {
     });
 
     return result;
+  }
+
+  onStartError(response) {
+    const {
+      displayNotification,
+      log
+    } = this.props;
+
+    displayNotification({
+      type: 'error',
+      title: 'Starting process instance failed',
+      content: 'See the log for further details.',
+      duration: 10000
+    });
+
+    log({
+      category: 'run-error',
+      message: getStartErrorMessage(response)
+    });
   }
 
   onIconClicked = async () => {
@@ -204,4 +243,14 @@ export default class StartInstancePlugin extends PureComponent {
       }
     </React.Fragment>;
   }
+}
+
+function getStartErrorMessage(response) {
+  if (!response) {
+    return 'Starting process instance failed without an error response.';
+  }
+
+  return response.details ||
+    response.message ||
+    (typeof response === 'string' ? response : 'Starting process instance failed with an unknown error.');
 }
